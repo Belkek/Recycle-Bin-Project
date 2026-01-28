@@ -1,0 +1,14 @@
+    1  clear
+    2  grep -c "sleep" /student_files/day1/batchprog
+    3  cd day2
+    4  grep "PIN534" accounts
+    5  cut -d: -f1 /etc/passwd | sort
+    6  ls -A ~ | wc -l
+    7  finger | tr 'a-z' 'A-Z'
+    8  sed -n '2p' accounts
+    9  wc -l accounts > totalLine.txt
+   10  cat totalLine.txt
+   11  sed '2d' accounts > deletedStorage.txt
+   12  cat deletedStorage.txt
+   13  echo "more is forward only viewing while less can scroll backward with arrow keys"       
+   14  history
