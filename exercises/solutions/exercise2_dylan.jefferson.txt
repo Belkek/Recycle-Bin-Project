@@ -1,0 +1,30 @@
+   56  ls ~ > homeList
+   57  ls ~/tradingSystem >> homeList
+   58  tail -20 /etc/passwd > newUsers
+   59  ls
+   60  ls ~~
+   61  ls ~
+   62  wc -1
+   63  wc
+   64  ls
+   65  man ws
+   66  man ma
+   67  man man
+   68  man wc
+   69  wc -l
+   70  ls
+   71  wc -l
+   72  man wc
+   73  ls ~
+   74  ls ~ | wc -l
+   75  ls ~ > newHomeList
+   76  wc -l newHomeList
+   77  ls ~ | tee newHomeList | wc -l
+   78  head -3 ~/tradingSystem/companies.dat | tail -1
+   79  sed -n '3p' ~/tradingSystem/companies.dat
+   80  ls -lhS ~ | head -6 > bigFiles.txt
+   81  ls -lhS ~ | grep -v '^total' | head -5 > bigFiles.txt
+   82  ls -lhS ~ | tail -n +2 | head -5 > bigFiles.txt
+   83  ls /student_files/*.dat | tee datFiles | wc -l
+   84  wc -l < datFiles
+   85  head -9 ~/tradingSystem/brokers.dat | tail -3
