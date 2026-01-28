@@ -1,0 +1,18 @@
+    1  cd ~/tradingSystem
+    2  grep "Smith" brokers.dat
+    3  grep -v "^[0-9]" brokers.dat
+    4  grep "n$" brokers.dat
+    5  grep -i "b" companies.dat
+    6  ls
+    7  grep -i "b" companies.dat | wc -l
+    8  grep " " companies.dat
+    9  grep -i "british\|britain\|UK\|pound" currency.dat
+   10  grep '\$' currency.dat
+   11  find ~ -type f -name "*.dat"
+   12  find /student_files -type f -size +1k -exec ls -lh {} \;
+   13  find /student_files -type f -size +1k -ls
+   14  find ~ -type f -empty -exec rm -i {} \;
+   15  ls -l ~ | grep "^-"
+   16  ls
+   17  find /var -mtime -36 -print
+   18  find /var -mtime -36 -print 2>/dev/null
