@@ -1,0 +1,27 @@
+   24  mkdir ~/tradingSystem
+   25  touch ~/countries ~/places
+   26  mv ~/countries ~/tradingSystem/
+   27  mv ~/places ~/cities
+   28  ls
+   29  cp ~/cities ~/tradingSystem/
+   30  ls
+   31  touch ~/myProgram
+   32  ls ~/myProgram
+   33  ls -l ~/myProgram
+   34  chmod 751 ~/myProgram
+   35  ls -l ~/myProgram
+   36  mkdir ~/temp
+   37  ls
+   38  cp ~/myProgram ~/temp/
+   39  ls
+   40  rm -r ~/temp
+   41  ls
+   42  file /etc/hosts /dev/fd/0 /dev/tty0 /bin/touch
+   43  cp /student_files/*.dat ~/tradingSystem/
+   44  cp -r /student_files/day1 /student_files/day2 ~/
+   45  ls
+   46  cd ~/tradingSystem
+   47  ls
+   48  ls -lhS
+   49  tail -2 places.dat
+   50  head -5 companies.dat
