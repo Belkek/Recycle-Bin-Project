@@ -1,0 +1,27 @@
+    1  clear
+    2  ls
+    3  cd day2
+    4  cut -c5 accounts
+    5  echo "FDM Academy" | cut -c5
+    6  cut -c1-4 accounts
+    7  cut -c1,6 accounts
+    8  head accounts
+    9  cut -d: -f2 accounts
+   10  cut -d: -f3,4 accounts | tr ':' ' '
+   11  grep "Ray Manzarek" accounts | cut -d: -f4
+   12  head -5 /etc/passwd
+   13  head -5 /etc/passwd | sort
+   14  sort -t: -k2 accounts
+   15  sort -t: -k2.6 accounts
+   16  man sort
+   17  sort -t: -k4 -n accounts
+   18  cut -d: -f3 accounts | sort -r
+   19  cut -d: -f2 accounts | sort > sortedByName.txt
+   20  cat sortedByName.txt
+   21  tr '0-9' '*' < accounts
+   22  tr -d 'A-Z' < accounts
+   23  cut -d: -f2 accounts | tr 'a-z' 'A-Z'
+   24  tr ':' ',' < accounts > commaStorage.txt
+   25  cat commaStorage.txt
+   26  cut -d: -f1 accounts | tr -d 'A-Z'
+   27  history
