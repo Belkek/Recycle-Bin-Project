@@ -1,0 +1,14 @@
+    1  ls
+    2  sleep 1000 &
+    3  ps -ef | grep sleep
+    4  kill 17194
+    5  kill 17361
+    6  kill 17508
+    7  ps aux | grep sleep
+    8  jobs
+    9  sleep 1000 &
+   10  jobs
+   11  fg
+   12  jobs
+   13  fg
+   14  history
