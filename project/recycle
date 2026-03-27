@@ -1,0 +1,197 @@
+#!/bin/bash
+
+# Define constants
+RECYCLE_BIN="$HOME/recyclebin"
+RESTORE_INFO="$HOME/.restore.info"
+
+# Create recyclebin directory if it doesn't exist
+if [ ! -d "$RECYCLE_BIN" ]; then
+    mkdir "$RECYCLE_BIN"
+fi
+
+# Create .restore.info file if it doesn't exist
+if [ ! -f "$RESTORE_INFO" ]; then
+    touch "$RESTORE_INFO"
+fi
+
+# Create option flags
+interactive=false
+verbose=false
+recursive=false
+
+# Function to display error messages similar to rm
+error_exit() {
+    echo "recycle: $1" >&2
+    exit 1
+}
+
+error_continue() {
+    echo "recycle: $1" >&2
+}
+
+# Function to recycle a single file
+recycle_file() {
+    local file="$1"
+    local base_name
+    local inode
+    local abs_path
+    local recycle_name
+
+    # Get the base name of the file
+    base_name=$(basename "$file")
+
+    # See if attempting to delete the recycle script itself
+    if [ "$base_name" = "recycle" ]; then
+        error_continue "Attempting to delete recycle -- operation aborted"
+        return 1
+    fi
+
+    # See if file exists
+    if [ ! -e "$file" ]; then
+        error_continue "cannot remove '$file': No such file or directory"
+        return 1
+    fi
+
+    # See if it's a directory 
+    if [ -d "$file" ] && [ "$recursive" = false ]; then
+        error_continue "cannot remove '$file': Is a directory"
+        return 1
+    fi
+
+    # Handle directories when -r is created
+    if [ -d "$file" ] && [ "$recursive" = true ]; then
+        recycle_directory "$file"
+        return $?
+    fi
+
+    # Interactive mode - ask for confirmation
+    if [ "$interactive" = true ]; then
+        realpath "$file"
+        read -p "recycle: remove regular file '$file'? " response
+        case "$response" in
+            [yY]*)
+                ;;
+            *)
+                return 0
+                ;;
+        esac
+    fi
+
+    # Get the inode number
+    inode=$(ls -i "$file" | cut -d ' ' -f 1)
+
+    # Get the absolute path
+    abs_path=$(realpath "$file")
+
+    # Create the recyclebin filename
+    recycle_name="${base_name}_${inode}"
+
+    # Move the file to recyclebin
+    mv "$file" "$RECYCLE_BIN/$recycle_name"
+
+    # Add entry to .restore.info
+    echo "${recycle_name}:${abs_path}" >> "$RESTORE_INFO"
+
+    # Verbose mode - display confirmation
+    if [ "$verbose" = true ]; then
+        echo "removed '$file'"
+    fi
+
+    return 0
+}
+
+# Function to recursively recycle a directory
+recycle_directory() {
+    local dir="$1"
+    local item
+
+    # Interactive mode for directories
+    if [ "$interactive" = true ]; then
+        read -p "recycle: descend into directory '$dir'? " response
+        case "$response" in
+            [yY]*)
+                ;;
+            *)
+                return 0
+                ;;
+        esac
+    fi
+
+    # Process all files in the directory
+    for item in "$dir"/* "$dir"/.*; do
+        # Skip . and .. files
+        base_item=$(basename "$item")
+        if [ "$base_item" = "." ] || [ "$base_item" = ".." ]; then
+            continue
+        fi
+
+        # Skip if file doesn't exist (empty directory glob)
+        if [ ! -e "$item" ]; then
+            continue
+        fi
+
+        if [ -d "$item" ]; then
+            recycle_directory "$item"
+        elif [ -f "$item" ]; then
+            recycle_file "$item"
+        fi
+    done
+
+    # Interactive mode for removing directory
+    if [ "$interactive" = true ]; then
+        read -p "recycle: remove directory '$dir'? " response
+        case "$response" in
+            [yY]*)
+                ;;
+            *)
+                return 0
+                ;;
+        esac
+    fi
+
+    # Remove the now-empty directory
+    rmdir "$dir" 2>/dev/null
+
+    # Verbose mode
+    if [ "$verbose" = true ]; then
+        echo "removed directory '$dir'"
+    fi
+
+    return 0
+}
+
+# Parse command line options
+while getopts ":ivr" opt; do
+    case $opt in
+        i)
+            interactive=true
+            ;;
+        v)
+            verbose=true
+            ;;
+        r)
+            recursive=true
+            ;;
+        \?)
+            error_exit "invalid option -- '$OPTARG'"
+            ;;
+    esac
+done
+
+# Shift past the options
+shift $((OPTIND - 1))
+
+# See if at least one filename is provided
+if [ $# -eq 0 ]; then
+    error_exit "missing operand"
+fi
+
+# Process each file argument
+exit_status=0
+for file in "$@"; do
+    if ! recycle_file "$file"; then
+        exit_status=1
+    fi
+done
+
+exit $exit_status

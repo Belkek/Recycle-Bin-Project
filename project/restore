@@ -1,0 +1,73 @@
+#!/bin/bash
+
+# Define constants
+RECYCLE_BIN="$HOME/recyclebin"
+RESTORE_INFO="$HOME/.restore.info"
+
+# Function to display error messages similar to rm
+error_exit() {
+    echo "restore: $1" >&2
+    exit 1
+}
+
+error_continue() {
+    echo "restore: $1" >&2
+}
+
+# Check if at least one filename is provided
+if [ $# -eq 0 ]; then
+    error_exit "missing operand"
+fi
+
+# Process each file argument
+exit_status=0
+
+for file in "$@"; do
+    # Check if file exists in recyclebin
+    if [ ! -f "$RECYCLE_BIN/$file" ]; then
+        error_continue "cannot restore '$file': No such file or directory"
+        exit_status=1
+        continue
+    fi
+
+    # Get the original path from .restore.info
+    original_path=$(grep "^${file}:" "$RESTORE_INFO" | cut -d ':' -f 2-)
+
+    # Check if entry exists in .restore.info
+    if [ -z "$original_path" ]; then
+        error_continue "cannot restore '$file': No restore information found"
+        exit_status=1
+        continue
+    fi
+
+    # Get the directory of the original path
+    target_dir=$(dirname "$original_path")
+
+    # Create the target directory if it doesn't exist
+    if [ ! -d "$target_dir" ]; then
+        mkdir -p "$target_dir"
+    fi
+
+    # Check if file already exists at the target location
+    if [ -e "$original_path" ]; then
+        read -p "Do you want to overwrite? y/n " response
+        case "$response" in
+            [yY]*)
+                ;;
+            *)
+                continue
+                ;;
+        esac
+    fi
+
+    # Restore the file to its original location
+    mv "$RECYCLE_BIN/$file" "$original_path"
+
+    # Remove the entry from .restore.info
+    grep -v "^${file}:" "$RESTORE_INFO" > "$RESTORE_INFO.tmp"
+    mv "$RESTORE_INFO.tmp" "$RESTORE_INFO"
+
+    echo "Restored '$file' to '$original_path'"
+done
+
+exit $exit_status
